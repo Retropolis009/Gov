@@ -1,0 +1,360 @@
+/**
+ * tmc-clone.css — reconstruction additions.
+ *
+ * Small glue layer on top of the copied TownPress framework + custom.css:
+ * blank-media placeholders, Urdu Nastaliq face, and the homepage section
+ * grids. Everything else comes from the real theme stylesheets.
+ */
+
+/* ---------- Blank media (no external media URLs anywhere) ---------- */
+.blank-media {
+	display: block;
+	width: 100%;
+	position: relative;
+	border: 1px solid #e0e0e0;
+	background:
+		repeating-linear-gradient(
+			45deg,
+			#efefef,
+			#efefef 9px,
+			#e6e6e6 9px,
+			#e6e6e6 18px
+		);
+}
+.blank-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 34px;
+	height: 34px;
+	opacity: 0.35;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238a8a8a'%3E%3Cpath d='M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z'/%3E%3C/svg%3E")
+		no-repeat center / contain;
+}
+.tmc-card-blank { aspect-ratio: 4 / 3; }
+.tmc-gallery-blank { aspect-ratio: 1 / 1; }
+.tmc-photo-blank { aspect-ratio: 1 / 1; }
+.tmc-video-blank { aspect-ratio: 16 / 9; }
+.tmc-single-blank { aspect-ratio: 21 / 7; margin-bottom: 20px; }
+.tmc-lightbox-blank { aspect-ratio: 16 / 9; }
+.imp-photo {
+	width: 124px !important;
+	height: 124px !important;
+	flex: 0 0 124px;
+	border-radius: 50%;
+	overflow: hidden;
+}
+.imp-photo::after { width: 26px; height: 26px; }
+.header-logo-blank {
+	width: 140px;
+	height: 44px;
+	background:
+		repeating-linear-gradient(45deg, #ececec, #ececec 9px, #e2e2e2 9px, #e2e2e2 18px);
+	border: 1px solid #ddd;
+	display: inline-block;
+	vertical-align: middle;
+}
+
+/* ---------- Urdu ---------- */
+.urdu,
+.urdu * {
+	font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+	line-height: 2.1;
+}
+p.urdu, span.urdu { font-size: 0.95em; }
+
+/* ---------- Sections ---------- */
+.tmc-section { margin-top: 36px; }
+.post-list-title { margin-bottom: 18px; }
+.post-list-title .urdu {
+	font-size: 0.6em;
+	color: #848484;
+	margin-left: 8px;
+	font-weight: normal;
+}
+.post-list-title .ico { color: #ec5237; }
+
+/* ---------- Hero ---------- */
+#page-header { text-align: center; }
+#page-header .page-title h1 { max-width: 860px; margin: 0 auto 10px; }
+.tmc-kicker {
+	text-transform: uppercase;
+	letter-spacing: 0.18em;
+	font-size: 12px;
+	opacity: 0.85;
+	margin-bottom: 8px;
+}
+.tmc-hero-sub { font-size: 1.1em; opacity: 0.92; margin-bottom: 18px; }
+.tmc-hero-search { max-width: 640px; margin: 0 auto 18px; }
+.tmc-hero-search .form-fields { width: 100%; }
+.tmc-chips { margin-bottom: 18px; }
+.tmc-chips .c-button { margin: 0 5px 8px; }
+.tmc-hero-ctas { margin-bottom: 8px; }
+.tmc-hero-ctas .c-button { margin: 0 7px 8px; }
+
+/* ---------- Gulberg 360 banner ---------- */
+.tmc-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	flex-wrap: wrap;
+	background: #111;
+	color: #fff;
+	padding: 26px 30px;
+}
+.tmc-banner-title {
+	margin: 0 0 4px;
+	font-size: 2em;
+	letter-spacing: 0.04em;
+}
+.tmc-banner p { margin: 2px 0; }
+
+/* ---------- Stats ---------- */
+.tmc-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	gap: 24px;
+	text-align: center;
+}
+.c-counter .counter-data { color: #ec5237; }
+.c-counter .counter-label { display: block; color: #565656; }
+.c-counter .urdu { display: block; color: #848484; font-size: 0.85em; }
+
+/* ---------- Officials ---------- */
+.tmc-officials {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	gap: 20px;
+}
+.tmc-officials .imp-person {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	padding: 15px;
+}
+.imp-role {
+	margin: 0;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #848484;
+}
+.imp-person h4 { margin: 2px 0; }
+.imp-org { margin: 0; font-size: 13px; color: #848484; }
+
+/* ---------- Cards ---------- */
+.tmc-card-grid { margin: 0 -8px; }
+.tmc-card-grid > div { margin-bottom: 20px; padding: 0 8px; }
+.tmc-card {
+	background: #fff;
+	border: 1px solid #e8e8e8;
+	height: 100%;
+	overflow: hidden;
+	transition: box-shadow 0.2s ease;
+}
+.tmc-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+.tmc-card-media { display: block; }
+.tmc-card-body { padding: 14px 16px 16px; }
+.tmc-card-meta {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 8px;
+	font-size: 12px;
+	color: #848484;
+}
+.tmc-pill {
+	background: #ec5237;
+	color: #fff;
+	padding: 2px 9px;
+	border-radius: 20px;
+	font-size: 11px;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.tmc-block-tag {
+	border: 1px solid #d8d8d8;
+	padding: 1px 8px;
+	border-radius: 20px;
+	font-size: 11px;
+	color: #565656;
+}
+.tmc-card .post-title { margin: 0 0 8px; font-size: 1.05em; line-height: 1.35; }
+.tmc-card .post-title a { color: #111; }
+.tmc-card .post-title a:hover { color: #ec5237; }
+.tmc-card-title-ur { display: block; font-size: 1.02em; margin-bottom: 2px; }
+.tmc-card-title-en { display: block; font-size: 0.92em; color: #565656; }
+.tmc-card-excerpt { margin: 0; font-size: 0.9em; color: #848484; }
+.tmc-card .post-date { color: #848484; }
+
+/* ---------- Flagship ---------- */
+.tmc-band { background: #f6f6f6; padding: 34px 0; margin-top: 40px; }
+.tmc-band-title { margin-top: 0; }
+.tmc-flagships {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 18px;
+}
+.tmc-flagship {
+	display: block;
+	background: #fff;
+	border: 1px solid #e8e8e8;
+	padding: 20px 22px;
+	color: #111;
+	text-decoration: none;
+	transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.tmc-flagship:hover {
+	border-color: #ec5237;
+	transform: translateY(-3px);
+	color: #111;
+}
+.tmc-flagship .feature-title { margin: 0 0 8px; font-size: 1.15em; }
+.tmc-flagship .feature-title .urdu { display: block; font-size: 0.9em; color: #848484; }
+.tmc-flagship p { color: #565656; font-size: 0.92em; margin-bottom: 10px; }
+.tmc-more { color: #ec5237; font-weight: bold; font-size: 0.88em; }
+
+/* ---------- Tiles (departments / UCs) ---------- */
+.tmc-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+	gap: 16px;
+}
+.tmc-tile {
+	display: block;
+	background: #fff;
+	border: 1px solid #e8e8e8;
+	border-top: 3px solid #ec5237;
+	padding: 16px 18px;
+	color: #111;
+	text-decoration: none;
+	transition: box-shadow 0.2s ease;
+}
+.tmc-tile:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); color: #111; }
+.tmc-tile-kicker {
+	display: block;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #ec5237;
+	font-weight: bold;
+	margin-bottom: 6px;
+}
+.tmc-tile-name { display: block; font-size: 1.02em; }
+.tmc-tile .urdu { display: block; color: #848484; font-size: 0.9em; margin: 2px 0 6px; }
+.tmc-tile-count { font-size: 12px; color: #848484; }
+.tmc-uc-people { margin: 8px 0 0; font-size: 12.5px; }
+.tmc-uc-people dt { display: inline; color: #848484; font-weight: normal; }
+.tmc-uc-people dd { display: inline; margin: 0 0 0 4px; font-weight: bold; }
+.tmc-uc-people dt + dd + dt { margin-left: 12px; }
+
+/* ---------- Gallery captions ---------- */
+.tmc-gallery-caption {
+	position: absolute;
+	inset: auto 0 0 0;
+	background: rgba(17, 17, 17, 0.82);
+	color: #fff;
+	padding: 10px 12px;
+	font-size: 13px;
+	line-height: 1.4;
+}
+.tmc-gallery-caption .urdu { display: block; font-size: 0.9em; opacity: 0.9; }
+.c-gallery .gallery-images a { position: relative; display: block; }
+.tmc-lightbox-panel { padding: 22px 25px; max-width: 640px; margin: 0 auto; }
+
+/* ---------- Filters & forms ---------- */
+.tmc-filter-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 14px 18px;
+	padding: 16px 20px;
+	margin-bottom: 24px;
+}
+.tmc-filter-row label {
+	display: block;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #848484;
+	margin: 0;
+}
+.tmc-filter-row select,
+.tmc-filter-row input {
+	display: block;
+	margin-top: 4px;
+	min-width: 150px;
+}
+.tmc-filter-search { flex: 1 1 260px; }
+.tmc-filter-search input { width: 100%; }
+.tmc-filter-actions { display: flex; gap: 10px; }
+.tmc-form label { display: block; margin-bottom: 14px; font-weight: bold; font-size: 13px; }
+.tmc-form input[type="text"],
+.tmc-form input[type="tel"],
+.tmc-form input[type="search"],
+.tmc-form input[type="date"],
+.tmc-form select,
+.tmc-form textarea {
+	display: block;
+	width: 100%;
+	margin-top: 5px;
+	padding: 9px 12px;
+	border: 1px solid #d8d8d8;
+	background: #fff;
+	font-size: 15px;
+}
+.tmc-form .required { color: #ec5237; }
+.tmc-error { color: #d64524; font-size: 12.5px; margin: -8px 0 10px; }
+.tmc-privacy { font-size: 12.5px; color: #848484; }
+.tmc-block-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tmc-block-list .c-button { margin: 0; }
+.c-alert-message {
+	display: none;
+	padding: 12px 16px;
+	border: 1px solid #d8d8d8;
+	background: #f7f7f7;
+	margin-bottom: 18px;
+}
+.c-alert-message.m-success { border-color: #b7dfb7; background: #eef9ee; color: #1c6b1c; }
+.c-alert-message.m-error { border-color: #f0c2ba; background: #fdf0ee; color: #a13a24; }
+
+/* ---------- Header branding fallback ---------- */
+.header-branding .header-site-title {
+	font-size: 18px;
+	font-weight: bold;
+	color: #111;
+	vertical-align: middle;
+	margin-left: 10px;
+}
+#header .header-tools { margin-top: 10px; }
+.header-search .c-search-form { margin-bottom: 0; }
+
+/* ---------- Misc ---------- */
+.more-btn-holder { text-align: center; margin-top: 20px; }
+.more-btn-holder a { color: #ec5237; font-weight: bold; }
+.pager, .c-pagination { text-align: center; margin-top: 25px; }
+.c-pagination a, .c-pagination .current {
+	display: inline-block;
+	padding: 6px 13px;
+	margin: 0 3px;
+	border: 1px solid #e0e0e0;
+	color: #565656;
+}
+.c-pagination .current { background: #ec5237; border-color: #ec5237; color: #fff; }
+.c-pagination a:hover { background: #f2f2f2; }
+.post-page .entry-content { font-size: 16px; line-height: 1.75; }
+.tmc-single-body-ur p { font-size: 1.05em; margin-bottom: 14px; }
+hr.c-separator { border: 0; border-top: 1px solid #e8e8e8; margin: 22px 0; }
+
+@media (max-width: 767px) {
+	.tmc-banner { text-align: center; justify-content: center; }
+	.tmc-stats { grid-template-columns: repeat(2, 1fr); }
+	#page-header { padding-top: 25px; padding-bottom: 25px; }
+	.tmc-filter-row select,
+	.tmc-filter-row input { min-width: 120px; width: 100%; }
+	.tmc-filter-row label { flex: 1 1 140px; }
+}

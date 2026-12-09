@@ -1,60 +1,44 @@
 #!/usr/bin/env bash
 #
-# deploy.sh — one-shot production deploy for tmcgulberg.com
-# Usage (from your local machine):
-#   ./deploy.sh user@your-server.com /var/www/tmcgulberg
+# Deploy the tmcgulberg theme over SSH: rsync the theme tree, then run
+# wp-cli on the server to activate it (which triggers the one-time seed).
 #
-# The script runs over SSH: pulls the latest commit, installs PHP
-# (Composer) and Node dependencies, builds the frontend, migrates the
-# database and refreshes every Laravel cache.
-
+# Usage:
+#   DEPLOY_HOST=user@server DEPLOY_PATH=/var/www/html/wp-content/themes/tmcgulberg ./deploy.sh
+#
+# Optional:
+#   DEPLOY_SSH_PORT=22   DEPLOY_SSH_KEY=~/.ssh/id_ed25519   DEPLOY_WP=wp
+#
 set -euo pipefail
 
-HOST="${1:?Usage: ./deploy.sh user@host /var/www/path}"
-PATH_REMOTE="${2:-/var/www/tmcgulberg}"
-BRANCH="${BRANCH:-main}"
+: "${DEPLOY_HOST:?Set DEPLOY_HOST (user@server)}"
+: "${DEPLOY_PATH:?Set DEPLOY_PATH (remote wp-content/themes/tmcgulberg path)}"
 
-echo "==> Deploying ${BRANCH} to ${HOST}:${PATH_REMOTE}"
+DEPLOY_SSH_PORT="${DEPLOY_SSH_PORT:-22}"
+DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY:-}"
+DEPLOY_WP="${DEPLOY_WP:-wp}"
 
-ssh -o StrictHostKeyChecking=accept-new "${HOST}" bash -s <<REMOTE
-set -euo pipefail
-cd "${PATH_REMOTE}"
-
-echo "==> Pulling ${BRANCH}"
-git fetch origin
-git checkout "${BRANCH}"
-git pull --ff-only origin "${BRANCH}"
-
-echo "==> PHP dependencies (composer)"
-composer install --no-dev --optimize-autoloader --no-interaction --no-progress
-
-echo "==> Frontend build (Vite + Tailwind + Alpine)"
-if [ -f package-lock.json ]; then
-    npm ci --no-audit --no-fund
-else
-    npm install --no-audit --no-fund
+SSH_OPTS=(-p "$DEPLOY_SSH_PORT")
+if [[ -n "$DEPLOY_SSH_KEY" ]]; then
+	SSH_OPTS+=(-i "$DEPLOY_SSH_KEY")
 fi
-npm run build
+SSH_CMD=(ssh "${SSH_OPTS[@]}" "$DEPLOY_HOST")
+RSYNC_RSH="ssh -p $DEPLOY_SSH_PORT${DEPLOY_SSH_KEY:+ -i $DEPLOY_SSH_KEY}"
 
-echo "==> Environment"
-if [ ! -f .env ]; then
-    cp .env.example .env
-    php artisan key:generate --ansi
-fi
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/"
+echo "==> Syncing theme to ${DEPLOY_HOST}:${DEPLOY_PATH}"
 
-echo "==> Database migrations"
-php artisan migrate --force
+rsync -az --delete \
+	--rsh="$RSYNC_RSH" \
+	--exclude '.git/' \
+	--exclude 'image-search/' \
+	--exclude 'node_modules/' \
+	"$SRC" "${DEPLOY_HOST}:${DEPLOY_PATH}"
 
-echo "==> Storage link + caches"
-php artisan storage:link
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan event:cache 2>/dev/null || true
+echo "==> Activating theme (runs inc/seed.php on first activation)"
+"${SSH_CMD[@]}" "cd '$DEPLOY_PATH/../../..' && $DEPLOY_WP theme activate tmcgulberg || true"
 
-echo "==> Permissions"
-chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
-chmod -R ug+rw storage bootstrap/cache
+echo "==> Flushing rewrites and cache"
+"${SSH_CMD[@]}" "cd '$DEPLOY_PATH/../../..' && $DEPLOY_WP rewrite flush && $DEPLOY_WP cache flush"
 
-echo "==> Done ✅"
-REMOTE
+echo "==> Done. Site: https://$(printf '%s' "$DEPLOY_HOST" | sed 's/.*@//')"
