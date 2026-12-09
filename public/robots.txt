@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /complaint/track
+
+Sitemap: https://tmcgulberg.com/sitemap.xml
