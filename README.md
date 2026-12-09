@@ -1,97 +1,83 @@
-# Gov — Town Municipal Corporation Gulberg
+# tmcgulberg — WordPress theme
 
-A one-to-one rebuild of the frontend of [tmcgulberg.com](https://tmcgulberg.com/) on the
-requested stack, with **all images and videos intentionally left blank**.
+A one-to-one WordPress rebuild of [tmcgulberg.com](https://tmcgulberg.com/) (Town
+Municipal Corporation Gulberg, Karachi). The theme reproduces the live site's
+structure, sections, text (English + Urdu) and links, with all images and videos
+rendered as **blank placeholders** — no external media URLs anywhere.
 
-## Tech stack
+## Theme identity
 
-| Layer | Technology |
-| --- | --- |
-| Server logic (site, admin panel, complaint handling) | **PHP 8.3** — Laravel 11 |
-| Database (tables, filters, search) | **SQL** — MySQL 8 |
-| Page structure | **HTML** — Blade templates |
-| Colours, layout, mobile, Urdu RTL | **CSS** — Tailwind CSS v4 |
-| Interactions (mobile menu, filter forms) | **JavaScript** — Alpine.js, built with **Vite** |
-| Deploy commands over SSH | **Bash** — `deploy.sh` (`composer`, `php artisan`, `npm`) |
+The live theme is a custom `tmcgulberg` built from:
 
-## Pages (mirroring the live site)
+- **[_s_ (Underscores)](https://github.com/Automattic/_s)** — theme skeleton,
+  `style.css` header/body, `navigation.js`, template structure.
+- **[TownPress v1.0.3](https://github.com/jColacoDev/townpress)** library assets —
+  framework CSS (Bootstrap 3 grid, Font Awesome, component styles), red skin
+  (with the site's dark-green `#page-header` override), `custom.css`, fonts and
+  the site's `scripts.js`.
 
-- `/` — homepage: hero + search, category chips, Gulberg 360 banner, stats,
-  officials, latest updates, flagship projects, departments, union committees,
-  videos, gallery, Town Info / Contact, promo cards
-- `/gulberg360` — searchable archive with UC / block / department / year / month
-  filters and pagination (`?g3_q=`-style query strings)
-- `/category/{slug}` — department archive with UC & block filters
-- `/{slug}` — single update: Urdu body first (RTL, Nastaliq), then English,
-  then the blank photo grid
-- `/complaint` & `/complaint-centre` — new complaint form (name, mobile, problem
-  type, block, UC, address, description, optional photo ≤ 8 MB) and
-  ticket + mobile status lookup
-- `/advance-search` — keyword, UC, block, department, date-range search
-- `/gallery` — photo grid with lightbox (media blank)
-- `/federal-b-area-block-map` — block map page (map embed blank)
-- `/admin` — staff panel: dashboard, updates CRUD, complaint inbox with status
-  workflow, departments management
+All binary/CSS/JS assets under `tmc-assets/` and `js/` were copied from the live
+theme bundle (GPL v2+). The PHP layer is a clean-room reconstruction from the
+rendered site, because PHP sources are not retrievable (they execute server-side).
 
-Every image, video and map embed is rendered as a neutral blank placeholder
-(`.blank-media` in `resources/css/app.css`) — no external media is loaded.
+## Structure
 
-## Local setup
-
-```bash
-# 1. PHP dependencies (requires PHP 8.3 + Composer on your machine)
-composer install
-
-# 2. Environment
-cp .env.example .env
-php artisan key:generate
-# edit .env → DB_DATABASE, DB_USERNAME, DB_PASSWORD (MySQL)
-
-# 3. Database: tables + sample data (departments, UCs, updates, complaints)
-php artisan migrate --seed
-
-# 4. Frontend (Tailwind v4 + Alpine + Vite)
-npm install
-npm run build          # or: npm run dev
-
-php artisan serve
+```
+style.css / style-rtl.css     _s base + site's gallery tail (RTL companion)
+js/navigation.js              _s mobile nav (live comment wording)
+js/theme.js                   live copy — lightbox + scroll + slideshow hooks
+tmc-assets/library/css/       TownPress framework + red skin + custom.css
+tmc-assets/library/js/        scripts.js (live copy), magnific-popup
+tmc-assets/library/fonts/     Font Awesome + TownPress icon fonts
+functions.php                 setup, enqueues, complaint form handler
+inc/helpers.php               blank media, Urdu, term/query helpers
+inc/meta.php                  Urdu meta boxes + UC chairman fields
+inc/complaints.php            Complaint CPT, statuses, admin list, handlers
+inc/seed.php                  one-time seed on activation (pages, terms, content)
+front-page.php                homepage (all 10 sections)
+single.php                    update detail (Urdu body first, photo placeholders)
+category.php                  department / UC archives with filters
+archive.php, search.php       fallbacks
+page.php, index.php, 404.php  fallbacks
+template-gulberg360.php       /gulberg360/ archive search
+template-advance-search.php   /advance-search/ (UC, block, dept, date range)
+template-complaint.php        /complaint/ + /complaint-centre/ (file & track)
+template-gallery.php          /gallery/ (filterable, inline lightbox)
+template-block-map.php        /federal-b-area-block-map/
+template-parts/update-card.php  shared update card
 ```
 
-Default admin panel account (change it in `.env` before seeding):
+On activation the theme seeds: 7 pages (front page = *Home*), 12 department
+terms, 8 UC terms (chairmen), 15 sample updates (titles/dates from the live
+site) and 2 demo complaints (`TMC-26-00001/2`), and sets permalinks to
+`/%postname%/`.
 
-- URL: `/admin/login`
-- Email: `admin@tmcgulberg.com`
-- Password: `password`
+## Content model
 
-## Database schema
+- **Updates** = built-in `post` type, relabelled *Updates* (no archive — the
+  archive is the *Gulberg 360* page).
+  - English title/content/excerpt = core fields.
+  - `_tmc_title_ur`, `_tmc_excerpt_ur`, `_tmc_body_ur` — Urdu (Nastaliq).
+  - `_tmc_block` (1–22), `_tmc_photo_count` (blank grid tiles).
+- **Departments & UCs** = `category` terms (`roads`, `water-and-sewerage`, …,
+  `uc-1-shafiq-colony` … `uc-8-gulberg`). UC chairman/vice chairman live in term
+  meta, edited on the category screen.
+- **Complaints** = private `complaint` CPT with workflow statuses
+  (`tmc_new`, `tmc_in_progress`, `tmc_resolved`, `tmc_closed`), ticket numbers
+  `TMC-YY-00001`, tracking by ticket + mobile.
 
-- `users` — admin panel accounts
-- `categories` — the 12 departments (roads, water & sewerage, …) with Urdu names
-- `union_committees` — UC 1–8 with chairman / vice chairman
-- `updates` — every published update: Urdu + English title/excerpt/body,
-  department FK, block number, photo count, status, published date
-- `update_union_committee` — many-to-many update ↔ UC tagging
-- `complaints` — ticket number (`TMC-26-00001`), complainant, problem type,
-  block, UC, address, description, photo path, status
-  (`new → in_progress → resolved / closed`), internal notes
-- `sessions`, `cache`, `jobs` — Laravel infrastructure (database drivers)
+## Blank media
 
-## Deploy over SSH
+Every image/video slot renders `span.blank-media` — a neutral hatched box
+defined in `tmc-assets/library/css/tmc-clone.css`. No `<img src>` points at any
+external URL; Google Fonts (Noto Nastaliq Urdu) is the only external request.
+
+## Deploy (Bash over SSH — rsync + wp-cli)
 
 ```bash
-./deploy.sh deploy@server.example.com /var/www/tmcgulberg
+DEPLOY_HOST=user@server DEPLOY_PATH=/var/www/html wp-content/themes/tmcgulberg \
+  ./deploy.sh
 ```
 
-The script pulls `main`, runs `composer install --no-dev`, `npm ci && npm run
-build`, `php artisan migrate --force`, links storage and refreshes
-config/route/view caches. See `deploy.sh` for the exact commands.
-
-## Notes
-
-- The sandbox used to build this repo cannot reach the live site's HTML/CSS or
-  run PHP, so the frontend was reconstructed from the site's full page content
-  (structure, copy, links) and verified with a production Vite/Tailwind build
-  (`npm run build`). Run `composer install && php artisan migrate --seed`
-  locally to see it live.
-- Urdu text is set `dir="rtl"` with the Noto Nastaliq Urdu webfont and falls
-  back to system Urdu fonts offline.
+`deploy.sh` rsyncs the theme over SSH, then runs `wp theme activate
+tmcgulberg`, `wp rewrite flush` and `wp cache flush` on the server.
